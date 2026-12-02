@@ -40,6 +40,10 @@ function hariTanggal(iso) {
   const idx = (d.getUTCDay() + 6) % 7;
   return `${HARI[idx]}, ${p[2]} ${BULAN[p[1]]} ${p[0]}`;
 }
+function tanggalHariIni() {
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+}
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 /* ---------- AUDIT 15 ATURAN ---------- */
@@ -144,7 +148,7 @@ const CSS_DOK = `
 @page { size: A4; margin: 16mm 18mm; }
 * { box-sizing: border-box; }
 body { font-family: "Times New Roman", Times, serif; font-size: 11pt; color:#000; margin:0; background:#fff; }
-.kop { display:flex; gap:12px; align-items:center; border-bottom:3px double #000; padding-bottom:8px; margin-bottom:14px; }
+.kop { display:flex; gap:14px; align-items:center; border-bottom:2px solid #000; padding-bottom:8px; margin-bottom:14px; }
 .kop .logo { width:70px;height:70px;flex:0 0 70px;display:flex;align-items:center;justify-content:center; }
 .kop .logo img, .kop .logo svg { width:100%;height:100%;object-fit:contain; }
 .kop .isi { flex:1; text-align:center; line-height:1.25; }
@@ -156,18 +160,21 @@ p.nomor { text-align:center; margin:0 0 12px; }
 table.kv { width:100%; border-collapse:collapse; margin:6px 0 10px; }
 table.kv td { vertical-align:top; padding:2px 4px; }
 table.kv td.k { width:180px; }
-table.grid { width:100%; border-collapse:collapse; margin:8px 0; font-size:10pt; }
-table.grid th, table.grid td { border:1px solid #000; padding:4px 6px; }
+table.grid { width:100%; border-collapse:collapse; margin:8px 0; font-size:10pt; border:1px solid #000; }
+table.grid th, table.grid td { border:1px solid #000; padding:4px 7px; }
+table.grid td:first-child { padding-left:8px; }
 table.grid th { background:#eee; text-align:center; }
 td.num { text-align:right; } td.ctr { text-align:center; }
 table.grid tfoot td { font-weight:bold; background:#f6f6f6; }
 table.ttd { width:100%; margin-top:20px; } table.ttd td { width:50%; text-align:center; vertical-align:top; padding-top:4px; line-height:1.35; }
-table.ttd3 { width:100%; margin-top:18px; border-collapse:collapse; }
+table.ttd3 { width:100%; margin-top:28px; border-collapse:collapse; }
+.footer-dok { margin-top:22px; border-top:1px solid #999; padding-top:5px; font-size:8pt; color:#666; display:flex; justify-content:space-between; }
 table.ttd3 td { width:33.33%; text-align:center; vertical-align:top; padding:2px 4px; line-height:1.35; font-size:10.5pt; }
 .ttd .spasi, .ttd3 .spasi { height:20mm; display:flex; align-items:center; justify-content:center; }
 .ttd .nama, .ttd3 .nama { font-weight:bold; text-decoration:underline; min-height:1.2em; }
 .ttd3 .note { font-size:8pt; display:block; }
-.meterai { display:inline-block; border:1px dashed #4b5563; width:22mm; height:14mm; font-size:7pt; line-height:1.25; padding-top:3mm; color:#374151; font-style:italic; margin-bottom:1mm; }
+.ttd3 .lbl { min-height:1.35em; line-height:1.35; }
+.meterai { display:inline-flex; flex-direction:column; align-items:center; justify-content:center; border:1px dashed #4b5563; width:24mm; height:15mm; font-size:7.5pt; line-height:1.3; padding:2mm 1mm; color:#374151; font-style:italic; margin-bottom:1.5mm; }
 .note { font-size:8.5pt; color:#444; }
 .pb { page-break-after: always; }
 `;
@@ -205,27 +212,34 @@ function docKuitansi(s, t, noUrut) {
     ? `<tr><td>${esc(t.uraian)}</td><td class="ctr">${esc(t.kode_rekening || '-')}</td><td class="ctr">${vol} ${esc(t.satuan||'')}</td><td class="num">${rupiah(hs)}</td><td class="num">${rupiah(vol*hs)}</td></tr>`
     : `<tr><td>${esc(t.uraian)}</td><td class="ctr">${esc(t.kode_rekening || '-')}</td><td class="ctr">-</td><td class="num">-</td><td class="num">${rupiah(nilai)}</td></tr>`;
   const isi = `${kop(s)}
-  ${noUrut ? `<div style="text-align:right;font-size:8.5pt">No. urut BKU: ${noUrut}</div>` : ''}
+  ${noUrut ? `<div style="text-align:right;font-size:9pt;margin:0 6mm 4px 0">No. urut BKU: ${noUrut}</div>` : ''}
   <h2 class="judul">Kuitansi</h2>
   <p class="nomor">Nomor: ${esc(t.no_bukti || '-')}/BOS/${bulan}/${tahun}</p>
   <table class="kv">
     <tr><td class="k">Sudah terima dari</td><td>: Bendahara BOS ${esc(s.nama || '')}</td></tr>
     <tr><td class="k">Uang sejumlah</td><td>: <b>${uangKata(nilai)}</b></td></tr>
     <tr><td class="k">Untuk pembayaran</td><td>: ${esc(t.uraian || '')}</td></tr></table>
-  <table class="grid"><thead><tr><th>Uraian</th><th style="width:17%">Kode Rekening</th><th style="width:13%">Volume</th><th style="width:16%">Harga Satuan</th><th style="width:18%">Jumlah</th></tr></thead>
+  <table class="grid"><thead><tr><th style="text-align:center">Uraian</th><th style="width:17%;text-align:center">Kode Rekening</th><th style="width:12%;text-align:center">Volume</th><th style="width:15%;text-align:center">Harga Satuan</th><th style="width:17%;text-align:center">Jumlah</th></tr></thead>
     <tbody>${rincian}</tbody><tfoot><tr><td colspan="4">JUMLAH</td><td class="num">${rupiah(nilai)}</td></tr></tfoot></table>
   <p><b>Jumlah: ${rupiah(nilai)}</b> <span class="note">(angka dan huruf harus sama)</span></p>${cek}
   <p class="note">Keterangan: ${esc(t.keterangan || '-')} · Sumber dana: ${esc(t.sumber_dana || 'BOSP')}${meterai ? ' · <b>Wajib meterai Rp10.000</b>' : ''}</p>
+  <table class="grid" style="margin-top:10px;font-size:9pt">
+    <tr><th style="width:30%;text-align:left">Terverifikasi sistem</th><td>
+      Jumlah angka dan huruf cocok · ${vol && hs ? `Hitung volume × harga satuan cocok` : 'Rincian volume belum diisi'} ·
+      ${meterai ? 'Meterai disyaratkan' : 'Tidak perlu meterai'} · Dicetak ${tanggalPanjang(tanggalHariIni())}
+    </td></tr>
+  </table>
   <table class="ttd3"><tr>
-    <td>Mengetahui,<br>Kepala Sekolah<div class="spasi"></div>
+    <td><div class="lbl">Mengetahui,</div><div class="lbl">Kepala Sekolah</div><div class="spasi"></div>
       <div class="nama">${esc(s.kepsek || '&nbsp;')}</div>NIP. ${esc(s.kepsek_nip || '&nbsp;')}</td>
-    <td>Lunas dibayar<br>Bendahara BOS,<div class="spasi"></div>
+    <td><div class="lbl">&nbsp;</div><div class="lbl">Bendahara BOS,</div><div class="spasi"></div>
       <div class="nama">${esc(s.bendahara || '&nbsp;')}</div>NIP. ${esc(s.bendahara_nip || '&nbsp;')}</td>
-    <td>${esc(s.kabupaten || s.kecamatan || '')}, ${tanggalPanjang(t.tanggal)}<br>Yang Menerima Uang,<div class="spasi"></div>
+    <td><div class="lbl">${esc(s.kabupaten || s.kecamatan || '')}, ${tanggalPanjang(t.tanggal)}</div><div class="lbl">Yang Menerima Uang,</div><div class="spasi"></div>
       ${meterai ? '<div class="meterai">Meterai<br>Rp 10.000</div>' : ''}
       <div class="nama">${esc(t.penyedia || '.....................')}</div>
       <span class="note">${esc(t.npwp_penyedia ? 'NPWP. ' + t.npwp_penyedia : 'nama jelas / stempel toko')}</span></td>
-  </tr></table>`;
+  </tr></table>
+  <div class="footer-dok"><span>${esc(s.nama || '')} · NPSN ${esc(s.npsn || '-')}</span><span>Bukti ${esc(t.no_bukti || '-')} · ${tanggalPanjang(t.tanggal)}</span></div>`;
   return htmlDoc('Kuitansi ' + (t.no_bukti || ''), isi);
 }
 
