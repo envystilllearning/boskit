@@ -147,7 +147,13 @@ function skor(rows, temuan) {
 const CSS_DOK = `
 @page { size: A4; margin: 16mm 18mm; }
 * { box-sizing: border-box; }
-body { font-family: "Times New Roman", Times, serif; font-size: 11pt; color:#000; margin:0; background:#fff; }
+body { font-family: "Times New Roman", Times, serif; font-size: 11pt; color:#000; margin:0;
+  padding:16mm 18mm; background:#fff; box-sizing:border-box;
+  min-height:297mm; display:flex; flex-direction:column; }
+body > .ttd-last, body > .footer-dok { margin-top:auto; }
+body > .footer-dok { margin-top:auto; }
+.ttd3 { margin-top:auto !important; }
+@media print { body { padding:12mm 15mm; min-height:auto; } }
 .kop { display:flex; gap:14px; align-items:center; border-bottom:2px solid #000; padding-bottom:8px; margin-bottom:14px; }
 .kop .logo { width:70px;height:70px;flex:0 0 70px;display:flex;align-items:center;justify-content:center; }
 .kop .logo img, .kop .logo svg { width:100%;height:100%;object-fit:contain; }
@@ -160,7 +166,8 @@ p.nomor { text-align:center; margin:0 0 12px; }
 table.kv { width:100%; border-collapse:collapse; margin:6px 0 10px; }
 table.kv td { vertical-align:top; padding:2px 4px; }
 table.kv td.k { width:180px; }
-table.grid { width:100%; border-collapse:collapse; margin:8px 0; font-size:10pt; border:1px solid #000; }
+table.grid { width:100%; border-collapse:collapse; border-spacing:0; margin:8px 0; font-size:10pt; }
+table.grid thead, table.grid tbody, table.grid tfoot { border:1px solid #000; }
 table.grid th, table.grid td { border:1px solid #000; padding:4px 7px; }
 table.grid td:first-child { padding-left:8px; }
 table.grid th { background:#eee; text-align:center; }
@@ -223,12 +230,11 @@ function docKuitansi(s, t, noUrut) {
     <tbody>${rincian}</tbody><tfoot><tr><td colspan="4">JUMLAH</td><td class="num">${rupiah(nilai)}</td></tr></tfoot></table>
   <p><b>Jumlah: ${rupiah(nilai)}</b> <span class="note">(angka dan huruf harus sama)</span></p>${cek}
   <p class="note">Keterangan: ${esc(t.keterangan || '-')} · Sumber dana: ${esc(t.sumber_dana || 'BOSP')}${meterai ? ' · <b>Wajib meterai Rp10.000</b>' : ''}</p>
-  <table class="grid" style="margin-top:10px;font-size:9pt">
+  <table class="grid" style="margin-top:10px;font-size:9pt"><tbody>
     <tr><th style="width:30%;text-align:left">Terverifikasi sistem</th><td>
       Jumlah angka dan huruf cocok · ${vol && hs ? `Hitung volume × harga satuan cocok` : 'Rincian volume belum diisi'} ·
       ${meterai ? 'Meterai disyaratkan' : 'Tidak perlu meterai'} · Dicetak ${tanggalPanjang(tanggalHariIni())}
-    </td></tr>
-  </table>
+    </td></tr></tbody></table>
   <table class="ttd3"><tr>
     <td><div class="lbl">Mengetahui,</div><div class="lbl">Kepala Sekolah</div><div class="spasi"></div>
       <div class="nama">${esc(s.kepsek || '&nbsp;')}</div>NIP. ${esc(s.kepsek_nip || '&nbsp;')}</td>
