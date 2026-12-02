@@ -67,7 +67,7 @@ function nav(hal) {
   if (el) el.classList.remove('hide');
   $$('.side a').forEach(a => a.classList.toggle('on', a.dataset.hal === hal));
   ({dashboard:renderDashboard, transaksi:renderTransaksi, impor:renderImpor,
-    dokumen:renderDokumen, sekolah:renderSekolah}[hal] || (()=>{}))();
+    dokumen:renderDokumen, monitoring:renderMonitoring, sekolah:renderSekolah}[hal] || (()=>{}))();
   if (location.hash !== '#' + hal) history.replaceState(null, '', '#' + hal);
 }
 
@@ -77,7 +77,10 @@ function renderDashboard() {
   const temuan = periksa(rows, state.sekolah);
   const sk = skor(rows, temuan);
   $('#page-dashboard').innerHTML = `
-    <h1>Dashboard — ${esc(state.sekolah.nama)}</h1>
+    <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+      <h1 style="margin:0">Dashboard — ${esc(state.sekolah.nama)}</h1>
+      <button class="btn ghost small" style="margin-left:auto" onclick="eksporXlsx()">Ekspor Excel (.xlsx)</button>
+    </div>
     <div class="cards">
       <div class="card"><div class="lbl">Total Transaksi</div><div class="val">${r.jumlah}</div><div class="sub">terakhir ${esc(r.terakhir||'-')}</div></div>
       <div class="card"><div class="lbl">Total Pengeluaran</div><div class="val">${rupiah(r.total)}</div><div class="sub">rata-rata ${rupiah(r.rata)}</div></div>
@@ -355,7 +358,7 @@ function lihatDok(jenis, id) {
 }
 
 /* ---------- boot ---------- */
-const HAL = ['dashboard','transaksi','impor','dokumen','sekolah'];
+const HAL = ['dashboard','transaksi','impor','dokumen','monitoring','sekolah'];
 muat();
 document.addEventListener('DOMContentLoaded', () => {
   $$('.side a').forEach(a => a.addEventListener('click', e => { e.preventDefault(); nav(a.dataset.hal); }));
