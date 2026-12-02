@@ -32,7 +32,11 @@ function tambahTransaksi(f) {
     penerimaan: Number(f.penerimaan || 0), pengeluaran: Number(f.pengeluaran || 0),
     volume: Number(f.volume || 0), satuan: f.satuan || '',
     harga_satuan: Number(f.harga_satuan || 0), sumber_dana: f.sumber_dana || 'BOSP',
-    keterangan: f.keterangan || ''
+    keterangan: f.keterangan || '',
+    pajak: Number(f.pajak || 0), pajak_jenis: f.pajak_jenis || '',
+    kode_billing: f.kode_billing || '', ntpn: f.ntpn || '',
+    kondisi: f.kondisi || '', alamat_penyedia: f.alamat_penyedia || '',
+    npwp_penyedia: f.npwp_penyedia || '', pengurus_barang: f.pengurus_barang || ''
   };
   state.transaksi.push(t); simpan(); return t;
 }
@@ -121,6 +125,13 @@ function renderTransaksi() {
           <div><label>Pengeluaran</label><input name="pengeluaran" type="number" step="1" value="0"></div>
           <div><label>Keterangan</label><input name="keterangan"></div>
         </div>
+        <div class="grid3">
+          <div><label>Pajak dipungut (Rp)</label><input name="pajak" type="number" step="1" value="0"></div>
+          <div><label>Jenis Pajak</label><select name="pajak_jenis">
+            <option value="">— tidak ada —</option><option>PPh 21</option><option>PPh 22</option>
+            <option>PPh 23</option><option>PPN</option></select></div>
+          <div><label>Kode Billing / NTPN</label><input name="kode_billing" placeholder="opsional"></div>
+        </div>
         <div style="margin-top:14px"><button class="btn">Simpan</button></div>
       </form></div>
     <h2>Data</h2>
@@ -205,6 +216,14 @@ function renderDokumen() {
         <button class="btn ghost" onclick="lihatDok('a2',0)">Lihat</button></div>
       <div class="card"><div class="lbl">Buku Pembantu</div><div class="sub" style="margin:8px 0 12px">Rekap per jenis belanja + porsi.</div>
         <button class="btn ghost" onclick="lihatDok('buku',0)">Lihat</button></div>
+      <div class="card"><div class="lbl">SPTJM</div><div class="sub" style="margin:8px 0 12px">Surat pernyataan tanggung jawab mutlak + 6 baris realisasi.</div>
+        <button class="btn ghost" onclick="lihatDok('sptjm',0)">Lihat</button></div>
+      <div class="card"><div class="lbl">Rekap Pajak</div><div class="sub" style="margin:8px 0 12px">Potongan &amp; setoran pajak + kode billing/NTPN.</div>
+        <button class="btn ghost" onclick="lihatDok('pajak',0)">Lihat</button></div>
+      <div class="card"><div class="lbl">Stok Opname BHP</div><div class="sub" style="margin:8px 0 12px">Berita acara persediaan barang habis pakai.</div>
+        <button class="btn ghost" onclick="lihatDok('stok',0)">Lihat</button></div>
+      <div class="card"><div class="lbl">Rekap Aset / BMD</div><div class="sub" style="margin:8px 0 12px">Pengadaan aset tetap dari belanja modal.</div>
+        <button class="btn ghost" onclick="lihatDok('aset',0)">Lihat</button></div>
     </div>
     <h2>Dokumen per transaksi (${rows.length})</h2>
     <table><tr><th>No Bukti</th><th>Tanggal</th><th>Uraian</th><th class="num">Jumlah</th><th>Dokumen</th></tr>
@@ -279,12 +298,16 @@ function lihatDok(jenis, id) {
   if (jenis === 'bundel') html = docBundel(s, rows);
   else if (jenis === 'a2') html = docA2(s, rows);
   else if (jenis === 'buku') html = docBukuPembantu(s, rows);
+  else if (jenis === 'sptjm') html = docSptjm(s, rows);
+  else if (jenis === 'pajak') html = docRekapPajak(s, rows);
+  else if (jenis === 'stok') html = docStokOpname(s, rows);
+  else if (jenis === 'aset') html = docAset(s, rows);
   else {
     const t = rows.find(r => r.id === id);
     if (!t) return alert('Transaksi tidak ditemukan');
     const idx = rows.filter(r=>Number(r.pengeluaran||0)>0).findIndex(r => r.id === id);
     html = jenis==='kwitansi' ? docKuitansi(s, t, idx+1)
-         : jenis==='bast' ? docBast(s, t)
+         : jenis==='bast' ? docBastLengkap(s, t)
          : jenis==='nota' ? docNota(s, t)
          : docLembarKendali(s, t);
   }
