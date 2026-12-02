@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Boskit — Aplikasi Administrasi Dana BOS</title>
+<meta name="description" content="Boskit: aplikasi administrasi dana BOS offline. Kuitansi, BAST, Model A2, nota pesanan, tanda terima honor, bundel SPJ siap cetak. Data tersimpan di perangkat sendiri.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='18' fill='%230c888a'/><text x='50' y='68' font-size='52' font-family='sans-serif' font-weight='bold' fill='white' text-anchor='middle'>B</text></svg>">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<div class="topbar">
+  <span class="judul">BOSKIT</span>
+  <span class="sub">Sistem Administrasi Dana BOS</span>
+  <span class="kanan" id="identitas">Offline · data di perangkat Anda</span>
+</div>
+
+<div class="wrap">
+  <nav class="side">
+    <a href="#dashboard" data-hal="dashboard">Dashboard</a>
+    <a href="#transaksi" data-hal="transaksi">Daftar Transaksi</a>
+    <a href="#impor" data-hal="impor">Import BKU</a>
+    <a href="#dokumen" data-hal="dokumen">Dokumen &amp; SPJ</a>
+    <a href="#sekolah" data-hal="sekolah">Profil Sekolah</a>
+    <a href="#toko" data-hal="toko">Toko</a>
+    <a href="#admin" data-hal="admin">Pesanan</a>
+    <div class="foot">
+      Boskit v1.0.0<br>Offline · tanpa server<br>
+      <span style="font-size:10px">Data tersimpan di browser ini</span>
+    </div>
+  </nav>
+  <main>
+    <section id="page-dashboard" class="page"></section>
+    <section id="page-transaksi" class="page hide"></section>
+    <section id="page-impor" class="page hide"></section>
+    <section id="page-dokumen" class="page hide"></section>
+    <section id="page-sekolah" class="page hide"></section>
+    <section id="page-toko" class="page hide"></section>
+    <section id="page-admin" class="page hide"></section>
+  </main>
+</div>
+
+<script src="js/engine.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
