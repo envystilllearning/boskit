@@ -145,7 +145,8 @@ const CSS_DOK = `
 * { box-sizing: border-box; }
 body { font-family: "Times New Roman", Times, serif; font-size: 11pt; color:#000; margin:0; background:#fff; }
 .kop { display:flex; gap:12px; align-items:center; border-bottom:3px double #000; padding-bottom:8px; margin-bottom:14px; }
-.kop .logo { width:64px;height:64px;border:1px solid #999;border-radius:50%;display:flex;align-items:center;justify-content:center;font:bold 8pt sans-serif;color:#666; }
+.kop .logo { width:70px;height:70px;flex:0 0 70px;display:flex;align-items:center;justify-content:center; }
+.kop .logo img, .kop .logo svg { width:100%;height:100%;object-fit:contain; }
 .kop .isi { flex:1; text-align:center; line-height:1.25; }
 .kop .l1 { font-size:11pt; font-weight:bold; text-transform:uppercase; }
 .kop .l2 { font-size:12.5pt; font-weight:bold; text-transform:uppercase; }
@@ -160,17 +161,21 @@ table.grid th, table.grid td { border:1px solid #000; padding:4px 6px; }
 table.grid th { background:#eee; text-align:center; }
 td.num { text-align:right; } td.ctr { text-align:center; }
 table.grid tfoot td { font-weight:bold; background:#f6f6f6; }
-table.ttd { width:100%; margin-top:22px; } table.ttd td { width:50%; text-align:center; vertical-align:top; padding-top:6px; }
-.ttd .spasi { height:56px; } .ttd .nama { font-weight:bold; text-decoration:underline; }
+table.ttd { width:100%; margin-top:20px; } table.ttd td { width:50%; text-align:center; vertical-align:top; padding-top:4px; line-height:1.35; }
+table.ttd3 { width:100%; margin-top:18px; border-collapse:collapse; }
+table.ttd3 td { width:33.33%; text-align:center; vertical-align:top; padding:2px 4px; line-height:1.35; font-size:10.5pt; }
+.ttd .spasi, .ttd3 .spasi { height:20mm; display:flex; align-items:center; justify-content:center; }
+.ttd .nama, .ttd3 .nama { font-weight:bold; text-decoration:underline; min-height:1.2em; }
+.ttd3 .note { font-size:8pt; display:block; }
+.meterai { display:inline-block; border:1px dashed #4b5563; width:22mm; height:14mm; font-size:7pt; line-height:1.25; padding-top:3mm; color:#374151; font-style:italic; margin-bottom:1mm; }
 .note { font-size:8.5pt; color:#444; }
-.meterai { display:inline-block; border:1px solid #000; width:64px; height:38px; text-align:center; font-size:6.5pt; line-height:1.2; padding-top:7px; color:#555; }
 .pb { page-break-after: always; }
 `;
 
 function kop(s) {
   const kab = s.kabupaten ? 'Kabupaten ' + s.kabupaten : (s.provinsi || '');
   const madrasah = ['MI','MTs','MA','RA'].includes(s.jenjang);
-  return `<div class="kop"><div class="logo">LOGO</div><div class="isi">
+  return `<div class="kop"><div class="logo">${typeof logoSekolah === 'function' ? logoSekolah(s) : ''}</div><div class="isi">
    <div class="l1">Pemerintah ${esc(kab)}</div>
    <div class="l1">Dinas Pendidikan${madrasah ? '' : ' dan Kebudayaan'}</div>
    <div class="l2">${esc(s.nama || '')}</div>
@@ -211,10 +216,16 @@ function docKuitansi(s, t, noUrut) {
     <tbody>${rincian}</tbody><tfoot><tr><td colspan="4">JUMLAH</td><td class="num">${rupiah(nilai)}</td></tr></tfoot></table>
   <p><b>Jumlah: ${rupiah(nilai)}</b> <span class="note">(angka dan huruf harus sama)</span></p>${cek}
   <p class="note">Keterangan: ${esc(t.keterangan || '-')} · Sumber dana: ${esc(t.sumber_dana || 'BOSP')}${meterai ? ' · <b>Wajib meterai Rp10.000</b>' : ''}</p>
-  <table class="ttd"><tr>
-    <td>Penerima<div class="spasi"></div>${meterai ? '<div class="meterai">METERAI<br>Rp10.000</div>' : ''}<div class="nama">${esc(t.penyedia || '.....................')}</div><span class="note">nama jelas / stempel toko</span></td>
-    <td>${esc(s.kabupaten || s.kecamatan || '')}, ${tanggalPanjang(t.tanggal)}<br>Menyetujui,<br>Kepala ${esc(s.nama || '')}<div class="spasi"></div><div class="nama">${esc(s.kepsek || '')}</div>NIP. ${esc(s.kepsek_nip || '')}</td></tr></table>
-  <table class="ttd"><tr><td></td><td>Bendahara BOS<div class="spasi"></div><div class="nama">${esc(s.bendahara || '')}</div>NIP. ${esc(s.bendahara_nip || '')}</td></tr></table>`;
+  <table class="ttd3"><tr>
+    <td>Mengetahui,<br>Kepala Sekolah<div class="spasi"></div>
+      <div class="nama">${esc(s.kepsek || '&nbsp;')}</div>NIP. ${esc(s.kepsek_nip || '&nbsp;')}</td>
+    <td>Lunas dibayar<br>Bendahara BOS,<div class="spasi"></div>
+      <div class="nama">${esc(s.bendahara || '&nbsp;')}</div>NIP. ${esc(s.bendahara_nip || '&nbsp;')}</td>
+    <td>${esc(s.kabupaten || s.kecamatan || '')}, ${tanggalPanjang(t.tanggal)}<br>Yang Menerima Uang,<div class="spasi"></div>
+      ${meterai ? '<div class="meterai">Meterai<br>Rp 10.000</div>' : ''}
+      <div class="nama">${esc(t.penyedia || '.....................')}</div>
+      <span class="note">${esc(t.npwp_penyedia ? 'NPWP. ' + t.npwp_penyedia : 'nama jelas / stempel toko')}</span></td>
+  </tr></table>`;
   return htmlDoc('Kuitansi ' + (t.no_bukti || ''), isi);
 }
 

@@ -67,8 +67,8 @@ function nav(hal) {
   if (el) el.classList.remove('hide');
   $$('.side a').forEach(a => a.classList.toggle('on', a.dataset.hal === hal));
   ({dashboard:renderDashboard, transaksi:renderTransaksi, impor:renderImpor,
-    dokumen:renderDokumen, sekolah:renderSekolah, toko:renderToko, admin:renderAdmin}[hal] || (()=>{}))();
-  location.hash = hal;
+    dokumen:renderDokumen, sekolah:renderSekolah}[hal] || (()=>{}))();
+  if (location.hash !== '#' + hal) history.replaceState(null, '', '#' + hal);
 }
 
 function renderDashboard() {
@@ -256,6 +256,17 @@ function renderSekolah() {
        <div><label>NIP Kepala</label><input name="kepsek_nip" value="${esc(s.kepsek_nip)}"></div></div>
      <div class="grid2"><div><label>Bendahara</label><input name="bendahara" value="${esc(s.bendahara)}"></div>
        <div><label>NIP Bendahara</label><input name="bendahara_nip" value="${esc(s.bendahara_nip)}"></div></div>
+     <div style="margin-top:18px;border-top:1px solid #e3e8ea;padding-top:14px">
+       <label>Logo Sekolah (PNG/JPG, tampil di kop dokumen)</label>
+       <div style="display:flex;gap:12px;align-items:center;margin-top:6px">
+         <div id="prevLogo" style="width:70px;height:70px;border:1px solid #e3e8ea;border-radius:8px;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#fafcfc">
+           ${s.logo ? `<img src="${esc(s.logo)}" style="width:100%;height:100%;object-fit:contain">` : '—'}
+         </div>
+         <input type="file" id="fileLogo" accept="image/png,image/jpeg" style="width:auto">
+         ${s.logo ? `<button type="button" class="btn ghost small" onclick="hapusLogo()">Hapus logo</button>` : ''}
+       </div>
+       <p class="muted" style="font-size:11.5px;margin-top:6px">Disimpan di dalam data aplikasi (base64). Maks ~200 KB agar file tetap ringan.</p>
+     </div>
      <div style="margin-top:14px"><button class="btn">Simpan profil</button></div>
    </form>
    <hr style="margin:18px 0;border:0;border-top:1px solid #e3e8ea">
@@ -268,6 +279,19 @@ function renderSekolah() {
     e.preventDefault();
     state.sekolah = {...state.sekolah, ...Object.fromEntries(new FormData(e.target).entries())};
     simpan(); alert('Profil disimpan.'); renderSekolah();
+  });
+  const fl = $('#fileLogo');
+  if (fl) fl.addEventListener('change', e => {
+    const f = e.target.files[0]; if (!f) return;
+    if (f.size > 200 * 1024) return alert('Logo terlalu besar (' + Math.round(f.size/1024) + ' KB). Maksimal 200 KB.');
+    const rd = new FileReader();
+    rd.onload = () => {
+      state.sekolah.logo = rd.result; simpan();
+      const pv = $('#prevLogo');
+      if (pv) pv.innerHTML = `<img src="${rd.result}" style="width:100%;height:100%;object-fit:contain">`;
+      alert('Logo tersimpan. Akan muncul di kop semua dokumen.');
+    };
+    rd.readAsDataURL(f);
   });
   $('#fileData').addEventListener('change', e => {
     const f = e.target.files[0]; if (!f) return;
@@ -285,6 +309,9 @@ function eksporData() {
   a.href = URL.createObjectURL(blob);
   a.download = 'boskit-data-' + new Date().toISOString().slice(0,10) + '.json';
   a.click();
+}
+function hapusLogo() {
+  delete state.sekolah.logo; simpan(); renderSekolah();
 }
 function resetData() {
   if (!confirm('Kosongkan semua data transaksi di browser ini?')) return;
@@ -327,109 +354,21 @@ function lihatDok(jenis, id) {
   w.document.head.appendChild(st);
 }
 
-/* ---------- TOKO ---------- */
-const PAKET = {
-  sekolah: { nama:'Boskit Sekolah', harga:490000, isi:[
-    'Aplikasi offline di browser — data di perangkat sendiri',
-    'Kuitansi, BAST, Model A2, Nota Pesanan, Tanda Terima Honor, SPMU',
-    'Bundel SPJ 1 klik (PDF A4)',
-    'Impor BKU CSV dengan deteksi kolom otomatis',
-    'Audit 15 aturan SPJ + deteksi duplikat & selisih hitung']},
-  yayasan: { nama:'Boskit Yayasan', harga:1490000, isi:[
-    'Semua isi paket Sekolah',
-    'Multi-sekolah (ekspor/impor profil terpisah)',
-    'Template surat tugas, daftar hadir, notulen',
-    'Pendampingan setup + migrasi data lama']},
-  dinas: { nama:'Boskit Dinas', harga:4900000, isi:[
-    'Semua isi paket Yayasan',
-    'Konsolidasi lintas sekolah',
-    'Pemeriksaan SPJ massal sebelum pencairan',
-    'Pelatihan 1 angkatan + update format 12 bulan']},
-};
-
-function renderToko() {
-  $('#page-toko').innerHTML = `
-  <div class="hero"><span class="pill">Offline · Data milik sendiri · Tanpa langganan</span>
-    <h1>Dokumen BOS beres.<br>Pekerjaan lebih ringan.</h1>
-    <p>Satu impor BKU, langsung jadi kuitansi, BAST, Model A2, nota pesanan, tanda terima honor,
-       sampai bundel SPJ siap tanda tangan. Jalan tanpa internet, data tidak keluar dari perangkat.</p></div>
-  <h2 style="font-size:20px">Kenapa Boskit</h2>
-  <div class="cards">
-    <div class="card"><div class="lbl">Audit otomatis</div><div class="sub" style="margin-top:8px">15 aturan: duplikat no bukti, selisih volume×harga, kode rekening kosong, tanggal sebelum dana masuk, honor tanpa dasar penugasan.</div></div>
-    <div class="card"><div class="lbl">Benar-benar offline</div><div class="sub" style="margin-top:8px">Data tersimpan di perangkat. Tidak butuh server, tidak hilang saat sinyal mati.</div></div>
-    <div class="card"><div class="lbl">Lembar kendali</div><div class="sub" style="margin-top:8px">Satu transaksi satu lembar — dokumen yang dicocokkan pemeriksa.</div></div>
-    <div class="card"><div class="lbl">Sekali bayar</div><div class="sub" style="margin-top:8px">Tanpa langganan tahunan, tanpa batas dokumen.</div></div>
-  </div>
-  <h2 style="font-size:20px;margin-top:32px">Paket</h2>
-  <div class="paket">${Object.entries(PAKET).map(([k,p])=>`
-    <div class="card"><span class="pill">${k==='sekolah'?'Paling laris':(k==='yayasan'?'Lengkap':'Institusi')}</span>
-      <h3 style="margin:8px 0 0">${p.nama}</h3>
-      <div class="harga">${rupiah(p.harga)}</div>
-      <div class="muted" style="font-size:12px">sekali bayar · tanpa langganan</div>
-      <ul>${p.isi.map(f=>`<li>${esc(f)}</li>`).join('')}</ul>
-      <button class="btn" onclick="formPesan('${k}')">Pesan paket ini</button></div>`).join('')}
-  </div>
-  <h2 style="font-size:20px;margin-top:32px">Pertanyaan</h2>
-  <div class="card">
-    <p><b>Perlu internet?</b><br>Tidak. Setelah halaman terbuka, semua kerja jalan offline.</p>
-    <p><b>Data saya ke mana?</b><br>Tinggal di browser perangkat Anda. Tidak dikirim ke mana pun.</p>
-    <p><b>Bisa impor dari ARKAS?</b><br>Ya, lewat ekspor CSV BKU. Kolom dikenali otomatis.</p>
-    <p><b>Dokumen apa saja?</b><br>Kuitansi, BAST, Model A2, nota pesanan, tanda terima honor, SPMU, lembar kendali, bundel SPJ.</p>
-  </div>
-  <div id="formPesanBox"></div>`;
-}
-
-function formPesan(kode) {
-  const p = PAKET[kode];
-  $('#formPesanBox').innerHTML = `<div class="form-card" style="margin-top:22px">
-    <h2 style="margin-top:0">Pesan ${esc(p.nama)} — ${rupiah(p.harga)}</h2>
-    <form id="frmPesan"><div class="grid2">
-      <div><label>Nama lengkap *</label><input name="nama" required></div>
-      <div><label>No. WhatsApp *</label><input name="whatsapp" required placeholder="08xx"></div></div>
-      <label>Email *</label><input name="email" type="email" required>
-      <label>Nama sekolah / NPSN</label><input name="catatan">
-      <div style="margin-top:14px"><button class="btn">Kirim pesanan</button></div></form>
-    <p class="muted" style="font-size:12px">Pesanan dicatat di perangkat ini dan muncul di menu Pesanan. Tidak ada data yang dikirim ke server.</p></div>`;
-  $('#frmPesan').addEventListener('submit', e => {
-    e.preventDefault();
-    const f = Object.fromEntries(new FormData(e.target).entries());
-    const kodeP = 'BK-' + Date.now().toString(36).toUpperCase();
-    state.pesanan.push({...f, kode: kodeP, paket: kode, total: p.harga, status:'pending', dibuat: new Date().toISOString().slice(0,19).replace('T',' ')});
-    simpan();
-    $('#formPesanBox').innerHTML = `<div class="form-card" style="margin-top:22px">
-      <span class="pill ok">Pesanan tercatat</span><h2>Terima kasih, ${esc(f.nama)}</h2>
-      <p>Kode pesanan: <b>${kodeP}</b><br>Paket: ${esc(p.nama)}<br>Total: ${rupiah(p.harga)}</p>
-      <p class="muted">Simpan kode ini. Admin akan menghubungi lewat WhatsApp.</p></div>`;
-  });
-}
-
-function renderAdmin() {
-  const rows = [...state.pesanan].reverse();
-  const total = rows.filter(r=>r.status==='paid').reduce((a,r)=>a+r.total,0);
-  $('#page-admin').innerHTML = `<h1>Pesanan masuk</h1>
-    <div class="cards">
-      <div class="card"><div class="lbl">Total pesanan</div><div class="val">${rows.length}</div></div>
-      <div class="card"><div class="lbl">Sudah lunas</div><div class="val">${rows.filter(r=>r.status==='paid').length}</div></div>
-      <div class="card"><div class="lbl">Pendapatan</div><div class="val">${rupiah(total)}</div></div>
-    </div>
-    <h2>Daftar</h2>
-    <table><tr><th>Kode</th><th>Nama</th><th>WA</th><th>Paket</th><th class="num">Total</th><th>Status</th><th>Dibuat</th><th></th></tr>
-    ${rows.map(r=>`<tr><td><b>${esc(r.kode)}</b></td><td>${esc(r.nama)}</td><td>${esc(r.whatsapp)}</td><td>${esc(r.paket)}</td>
-      <td class="num">${rupiah(r.total)}</td><td><span class="pill ${r.status==='paid'?'ok':'warn'}">${esc(r.status)}</span></td>
-      <td class="muted">${esc(r.dibuat)}</td>
-      <td>${r.status!=='paid'?`<button class="btn small" onclick="lunas('${r.kode}')">Tandai lunas</button>`:''}</td></tr>`).join('')
-      || `<tr><td colspan="8" class="muted">Belum ada pesanan.</td></tr>`}</table>
-    <p class="muted" style="font-size:12px;margin-top:14px">Catatan: data pesanan tersimpan per-perangkat. Untuk toko sungguhan, sambungkan ke backend/payment gateway.</p>`;
-}
-function lunas(kode) {
-  const p = state.pesanan.find(x=>x.kode===kode);
-  if (p) { p.status='lunas'===p.status?'pending':'paid'; simpan(); renderAdmin(); }
-}
-
 /* ---------- boot ---------- */
+const HAL = ['dashboard','transaksi','impor','dokumen','sekolah'];
 muat();
 document.addEventListener('DOMContentLoaded', () => {
   $$('.side a').forEach(a => a.addEventListener('click', e => { e.preventDefault(); nav(a.dataset.hal); }));
+  // halaman awal dari URL (biar refresh & tombol back jalan)
   const awal = (location.hash || '#dashboard').slice(1);
-  nav(['dashboard','transaksi','impor','dokumen','sekolah','toko','admin'].includes(awal) ? awal : 'dashboard');
+  nav(HAL.includes(awal) ? awal : 'dashboard');
+});
+// tombol back/forward & perubahan hash manual
+window.addEventListener('hashchange', () => {
+  const h = (location.hash || '#dashboard').slice(1);
+  if (HAL.includes(h)) {
+    const el = document.getElementById('page-' + h);
+    // hanya render ulang kalau halaman itu sedang tidak aktif
+    if (!el || el.classList.contains('hide')) nav(h);
+  }
 });
